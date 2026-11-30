@@ -2,6 +2,28 @@ apiVersion: v1
 entries:
   k8s-agents-operator:
   - apiVersion: v2
+    appVersion: 0.59.0
+    created: "2026-11-30T12:13:52.214092289Z"
+    dependencies:
+    - name: common-library
+      repository: https://helm-charts.newrelic.com
+      version: 2.3.5
+    description: A Helm chart for the Kubernetes Agents Operator
+    digest: b7276d335ce03e24971c84d0f4cafc1ca4bcbb7047e7783e82a4011fcc397e95
+    home: https://github.com/newrelic/k8s-agents-operator/blob/main/charts/k8s-agents-operator/README.md
+    maintainers:
+    - name: dbudziwojskiNR
+      url: https://github.com/dbudziwojskiNR
+    - name: danielstokes
+      url: https://github.com/danielstokes
+    name: k8s-agents-operator
+    sources:
+    - https://github.com/newrelic/k8s-agents-operator
+    type: application
+    urls:
+    - https://github.com/newrelic/k8s-agents-operator/releases/download/k8s-agents-operator-0.59.0/k8s-agents-operator-0.59.0.tgz
+    version: 0.59.0
+  - apiVersion: v2
     appVersion: 0.58.0
     created: "2026-11-23T12:13:53.631602754Z"
     dependencies:
@@ -2043,4 +2065,4 @@ entries:
     urls:
     - https://github.com/newrelic/k8s-agents-operator/releases/download/k8s-agents-operator-0.0.0/k8s-agents-operator-0.0.0.tgz
     version: 0.0.0
-generated: "2026-11-23T12:13:53.631843152Z"
+generated: "2026-11-30T12:13:52.214389884Z"
