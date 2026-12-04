@@ -19,6 +19,7 @@ import (
 	"crypto/sha256"
 	"encoding/json"
 	"fmt"
+	"net/url"
 	"slices"
 	"strings"
 
@@ -302,3 +303,21 @@ func generateContainerName(namePrefix string) string {
 }
 
 var GenerateContainerName = generateContainerName
+
+// CollectorHost returns the bare hostname of a collector endpoint given either as a URL
+// ("https://collector.newrelic.com") or as a host ("collector.newrelic.com"). The APM agents
+// read NEW_RELIC_HOST as a hostname, so a scheme, port or path must not reach them.
+func CollectorHost(endpoint string) string {
+	endpoint = strings.TrimSpace(endpoint)
+	if endpoint == "" {
+		return ""
+	}
+	if !strings.Contains(endpoint, "://") {
+		endpoint = "https://" + endpoint
+	}
+	u, err := url.Parse(endpoint)
+	if err != nil {
+		return ""
+	}
+	return u.Hostname()
+}

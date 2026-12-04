@@ -275,3 +275,25 @@ func TestGenerateContainerName(t *testing.T) {
 	assert.Equal(t, "test-272f74c", generateContainerName("test"+strings.Repeat("-", 60)))
 	assert.Equal(t, "test"+strings.Repeat("x", 51)+"-58def81", generateContainerName("test"+strings.Repeat("x", 60)))
 }
+
+func TestCollectorHost(t *testing.T) {
+	tests := []struct {
+		endpoint string
+		want     string
+	}{
+		{"https://collector.newrelic.com", "collector.newrelic.com"},
+		{"https://collector.eu.newrelic.com", "collector.eu.newrelic.com"},
+		{"http://staging-collector.newrelic.com/", "staging-collector.newrelic.com"},
+		{"https://gov-collector.newrelic.com:443/path", "gov-collector.newrelic.com"},
+		{"collector.jp.nr-data.net", "collector.jp.nr-data.net"},
+		{"collector.newrelic.com:443", "collector.newrelic.com"},
+		{"  https://collector.newrelic.com  ", "collector.newrelic.com"},
+		{"", ""},
+		{"https://", ""},
+	}
+	for _, test := range tests {
+		t.Run(test.endpoint, func(t *testing.T) {
+			assert.Equal(t, test.want, CollectorHost(test.endpoint))
+		})
+	}
+}
