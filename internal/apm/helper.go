@@ -307,7 +307,7 @@ var GenerateContainerName = generateContainerName
 // CollectorHost returns the bare hostname of a collector endpoint given either as an https URL
 // ("https://collector.newrelic.com") or as a host ("collector.newrelic.com"). The APM agents
 // read NEW_RELIC_HOST as a hostname and always connect over HTTPS on port 443, so an endpoint
-// they cannot honour (another scheme, another port, a path) is an error rather than dropped.
+// they cannot honor (another scheme, another port, a path, a query, credentials) is an error rather than dropped.
 func CollectorHost(endpoint string) (string, error) {
 	endpoint = strings.TrimSpace(endpoint)
 	if endpoint == "" {
