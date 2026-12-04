@@ -57,3 +57,16 @@ Validates admission webhook configuration values.
   {{- fail "admissionWebhooks.podFailurePolicy must be either 'Fail' or 'Ignore'" }}
 {{- end }}
 {{- end -}}
+
+{{/*
+The APM collector endpoint passed to the operator. The APM agents read only its hostname and always
+connect over HTTPS on port 443, so fail the render for an endpoint they could not use. The operator
+checks it again at startup.
+*/}}
+{{- define "k8s-agents-operator.apmCollector" -}}
+{{- $endpoint := include "newrelic.common.collector_endpoint" . | trim -}}
+{{- if not (regexMatch "^(?i:https://)?[A-Za-z0-9.-]+(:443)?/?$" $endpoint) -}}
+  {{- fail (printf "collectorEndpoint %q must be an https:// URL or a hostname, on port 443, with no path, query or credentials: the APM agents only connect over HTTPS on port 443" $endpoint) -}}
+{{- end -}}
+{{- $endpoint -}}
+{{- end -}}
