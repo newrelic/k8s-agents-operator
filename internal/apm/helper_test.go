@@ -280,20 +280,33 @@ func TestCollectorHost(t *testing.T) {
 	tests := []struct {
 		endpoint string
 		want     string
+		wantErr  string
 	}{
-		{"https://collector.newrelic.com", "collector.newrelic.com"},
-		{"https://collector.eu.newrelic.com", "collector.eu.newrelic.com"},
-		{"http://staging-collector.newrelic.com/", "staging-collector.newrelic.com"},
-		{"https://gov-collector.newrelic.com:443/path", "gov-collector.newrelic.com"},
-		{"collector.jp.nr-data.net", "collector.jp.nr-data.net"},
-		{"collector.newrelic.com:443", "collector.newrelic.com"},
-		{"  https://collector.newrelic.com  ", "collector.newrelic.com"},
-		{"", ""},
-		{"https://", ""},
+		{endpoint: "https://collector.newrelic.com", want: "collector.newrelic.com"},
+		{endpoint: "https://collector.eu.newrelic.com", want: "collector.eu.newrelic.com"},
+		{endpoint: "HTTPS://staging-collector.newrelic.com/", want: "staging-collector.newrelic.com"},
+		{endpoint: "https://gov-collector.newrelic.com:443", want: "gov-collector.newrelic.com"},
+		{endpoint: "collector.jp.nr-data.net", want: "collector.jp.nr-data.net"},
+		{endpoint: "collector.newrelic.com:443", want: "collector.newrelic.com"},
+		{endpoint: "  https://collector.newrelic.com  ", want: "collector.newrelic.com"},
+		{endpoint: "", wantErr: "empty"},
+		{endpoint: "https://", wantErr: "no hostname"},
+		{endpoint: "http://collector.newrelic.com", wantErr: "must use https"},
+		{endpoint: "https://gateway.example.com:8443", wantErr: "port 8443"},
+		{endpoint: "gateway.example.com:8443", wantErr: "port 8443"},
+		{endpoint: "https://collector.newrelic.com/path", wantErr: "has a path"},
+		{endpoint: "https://collector newrelic.com", wantErr: "not a valid URL"},
 	}
 	for _, test := range tests {
 		t.Run(test.endpoint, func(t *testing.T) {
-			assert.Equal(t, test.want, CollectorHost(test.endpoint))
+			got, err := CollectorHost(test.endpoint)
+			if test.wantErr != "" {
+				assert.ErrorContains(t, err, test.wantErr)
+				assert.Empty(t, got)
+				return
+			}
+			assert.NoError(t, err)
+			assert.Equal(t, test.want, got)
 		})
 	}
 }

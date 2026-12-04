@@ -221,9 +221,9 @@ func main() {
 		"go-os", runtime.GOOS,
 	)
 
-	apmCollectorHost := apm.CollectorHost(flags.apmCollector)
-	if apmCollectorHost == "" {
-		setupLog.Info("invalid --apm-collector, expected a URL or hostname", "apm-collector", flags.apmCollector)
+	apmCollectorHost, err := apm.CollectorHost(flags.apmCollector)
+	if err != nil {
+		setupLog.Error(err, "invalid --apm-collector")
 		os.Exit(1)
 	}
 	setupLog.Info("Using New Relic collector", "apm-collector", flags.apmCollector, "host", apmCollectorHost)
