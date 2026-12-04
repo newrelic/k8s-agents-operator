@@ -98,7 +98,7 @@ func TestDotnetInjector_Inject(t *testing.T) {
 							{Name: "CORECLR_PROFILER", Value: "{36032161-FFC0-4B61-B559-F6C5D41BAE5A}"},
 							{Name: "CORECLR_PROFILER_PATH", Value: "/nri-dotnet--test/libNewRelicProfiler.so"},
 							{Name: "CORECLR_NEWRELIC_HOME", Value: "/nri-dotnet--test"},
-							{Name: "NEW_RELIC_HOST", Value: "https://collector.test.com"},
+							{Name: "NEW_RELIC_HOST", Value: "collector.test.com"},
 							{Name: "NEW_RELIC_APP_NAME", Value: "test"},
 							{Name: "NEW_RELIC_LABELS", Value: "operator:auto-injection"},
 							{Name: "NEW_RELIC_K8S_OPERATOR_ENABLED", Value: "true"},
@@ -163,7 +163,7 @@ func TestDotnetInjector_Inject(t *testing.T) {
 								{Name: "CORECLR_PROFILER", Value: "{36032161-FFC0-4B61-B559-F6C5D41BAE5A}"},
 								{Name: "CORECLR_PROFILER_PATH", Value: "/nri-dotnet--init/libNewRelicProfiler.so"},
 								{Name: "CORECLR_NEWRELIC_HOME", Value: "/nri-dotnet--init"},
-								{Name: "NEW_RELIC_HOST", Value: "https://collector.test.com"},
+								{Name: "NEW_RELIC_HOST", Value: "collector.test.com"},
 								{Name: "NEW_RELIC_APP_NAME", Value: "init"},
 								{Name: "NEW_RELIC_LABELS", Value: "operator:auto-injection"},
 								{Name: "NEW_RELIC_K8S_OPERATOR_ENABLED", Value: "true"},
@@ -286,7 +286,7 @@ func TestDotnetInjector_Inject(t *testing.T) {
 		t.Run(test.name, func(t *testing.T) {
 			ctx := context.Background()
 			i := &DotnetInjector{baseInjector{lang: "dotnet"}}
-			i.WithAPMCollector("https://collector.test.com")
+			i.WithAPMCollector("collector.test.com")
 			// inject multiple times to assert that it's idempotent. validate it's correct each time
 			var err error
 			var actualPod corev1.Pod

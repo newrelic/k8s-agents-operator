@@ -53,7 +53,7 @@ func TestJavaInjector_Inject(t *testing.T) {
 						Name: "test",
 						Env: []corev1.EnvVar{
 							{Name: "JAVA_TOOL_OPTIONS", Value: "-javaagent:/nri-java--test/newrelic-agent.jar"},
-							{Name: "NEW_RELIC_HOST", Value: "https://collector.test.com"},
+							{Name: "NEW_RELIC_HOST", Value: "collector.test.com"},
 							{Name: "NEW_RELIC_APP_NAME", Value: "test"},
 							{Name: "NEW_RELIC_LABELS", Value: "operator:auto-injection"},
 							{Name: "NEW_RELIC_K8S_OPERATOR_ENABLED", Value: "true"},
@@ -98,7 +98,7 @@ func TestJavaInjector_Inject(t *testing.T) {
 						Name: "test",
 						Env: []corev1.EnvVar{
 							{Name: "JAVA_TOOL_OPTIONS", Value: "-javaagent:someagent.jar -javaagent:/nri-java--test/newrelic-agent.jar"},
-							{Name: "NEW_RELIC_HOST", Value: "https://collector.test.com"},
+							{Name: "NEW_RELIC_HOST", Value: "collector.test.com"},
 							{Name: "NEW_RELIC_APP_NAME", Value: "test"},
 							{Name: "NEW_RELIC_LABELS", Value: "operator:auto-injection"},
 							{Name: "NEW_RELIC_K8S_OPERATOR_ENABLED", Value: "true"},
@@ -144,7 +144,7 @@ func TestJavaInjector_Inject(t *testing.T) {
 						Env: []corev1.EnvVar{
 							{Name: "NEW_RELIC_LABELS", Value: "app:java-injected;operator:auto-injection"},
 							{Name: "JAVA_TOOL_OPTIONS", Value: "-javaagent:/nri-java--test/newrelic-agent.jar"},
-							{Name: "NEW_RELIC_HOST", Value: "https://collector.test.com"},
+							{Name: "NEW_RELIC_HOST", Value: "collector.test.com"},
 							{Name: "NEW_RELIC_APP_NAME", Value: "test"},
 							{Name: "NEW_RELIC_K8S_OPERATOR_ENABLED", Value: "true"},
 							{Name: "NEW_RELIC_LICENSE_KEY", ValueFrom: &corev1.EnvVarSource{SecretKeyRef: &corev1.SecretKeySelector{LocalObjectReference: corev1.LocalObjectReference{Name: "newrelic-key-secret"}, Key: "new_relic_license_key", Optional: &vtrue}}},
@@ -185,7 +185,7 @@ func TestJavaInjector_Inject(t *testing.T) {
 							Env: []corev1.EnvVar{
 								{Name: "JAVA_TOOL_OPTIONS", Value: "-javaagent:/nri-java--test/newrelic-agent.jar"},
 								{Name: "NEWRELIC_FILE", Value: "/nri-cfg--test/newrelic.yaml"},
-								{Name: "NEW_RELIC_HOST", Value: "https://collector.test.com"},
+								{Name: "NEW_RELIC_HOST", Value: "collector.test.com"},
 								{Name: "NEW_RELIC_APP_NAME", Value: "test"},
 								{Name: "NEW_RELIC_LABELS", Value: "operator:auto-injection"},
 								{Name: "NEW_RELIC_K8S_OPERATOR_ENABLED", Value: "true"},
@@ -325,7 +325,7 @@ func TestJavaInjector_Inject(t *testing.T) {
 		t.Run(test.name, func(t *testing.T) {
 			ctx := context.Background()
 			i := &JavaInjector{baseInjector{lang: "java"}}
-			i.WithAPMCollector("https://collector.test.com")
+			i.WithAPMCollector("collector.test.com")
 			// inject multiple times to assert that it's idempotent. validate it's correct each time
 			var err error
 			var actualPod corev1.Pod

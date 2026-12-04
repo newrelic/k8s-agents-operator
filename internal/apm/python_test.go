@@ -53,7 +53,7 @@ func TestPythonInjector_Inject(t *testing.T) {
 						Name: "test",
 						Env: []corev1.EnvVar{
 							{Name: "PYTHONPATH", Value: "/nri-python--test"},
-							{Name: "NEW_RELIC_HOST", Value: "https://collector.test.com"},
+							{Name: "NEW_RELIC_HOST", Value: "collector.test.com"},
 							{Name: "NEW_RELIC_APP_NAME", Value: "test"},
 							{Name: "NEW_RELIC_LABELS", Value: "operator:auto-injection"},
 							{Name: "NEW_RELIC_K8S_OPERATOR_ENABLED", Value: "true"},
@@ -93,7 +93,7 @@ func TestPythonInjector_Inject(t *testing.T) {
 						Name: "test",
 						Env: []corev1.EnvVar{
 							{Name: "PYTHONPATH", Value: "fakepath:/nri-python--test"},
-							{Name: "NEW_RELIC_HOST", Value: "https://collector.test.com"},
+							{Name: "NEW_RELIC_HOST", Value: "collector.test.com"},
 							{Name: "NEW_RELIC_APP_NAME", Value: "test"},
 							{Name: "NEW_RELIC_LABELS", Value: "operator:auto-injection"},
 							{Name: "NEW_RELIC_K8S_OPERATOR_ENABLED", Value: "true"},
@@ -173,7 +173,7 @@ func TestPythonInjector_Inject(t *testing.T) {
 
 								{Name: "PYTHONPATH", Value: "/nri-python--init-python"},
 								{Name: "NEW_RELIC_TARGET_INIT", Value: "C"},
-								{Name: "NEW_RELIC_HOST", Value: "https://collector.test.com"},
+								{Name: "NEW_RELIC_HOST", Value: "collector.test.com"},
 								{Name: "NEW_RELIC_APP_NAME", Value: "pod-thing"},
 								{Name: "NEW_RELIC_LABELS", Value: "operator:auto-injection"},
 								{Name: "NEW_RELIC_K8S_OPERATOR_ENABLED", Value: "true"},
@@ -192,7 +192,7 @@ func TestPythonInjector_Inject(t *testing.T) {
 
 								{Name: "PYTHONPATH", Value: "/nri-python--any-python1"},
 								{Name: "NEW_RELIC_TARGET_ANY", Value: "A"},
-								{Name: "NEW_RELIC_HOST", Value: "https://collector.test.com"},
+								{Name: "NEW_RELIC_HOST", Value: "collector.test.com"},
 								{Name: "NEW_RELIC_APP_NAME", Value: "pod-thing"},
 								{Name: "NEW_RELIC_LABELS", Value: "operator:auto-injection"},
 								{Name: "NEW_RELIC_K8S_OPERATOR_ENABLED", Value: "true"},
@@ -221,7 +221,7 @@ func TestPythonInjector_Inject(t *testing.T) {
 
 								{Name: "PYTHONPATH", Value: "/nri-python--any-python2"},
 								{Name: "NEW_RELIC_TARGET_ANY", Value: "A"},
-								{Name: "NEW_RELIC_HOST", Value: "https://collector.test.com"},
+								{Name: "NEW_RELIC_HOST", Value: "collector.test.com"},
 								{Name: "NEW_RELIC_APP_NAME", Value: "pod-thing"},
 								{Name: "NEW_RELIC_LABELS", Value: "operator:auto-injection"},
 								{Name: "NEW_RELIC_K8S_OPERATOR_ENABLED", Value: "true"},
@@ -235,7 +235,7 @@ func TestPythonInjector_Inject(t *testing.T) {
 
 								{Name: "PYTHONPATH", Value: "/nri-python--python"},
 								{Name: "NEW_RELIC_TARGET_CONTAINER", Value: "B"},
-								{Name: "NEW_RELIC_HOST", Value: "https://collector.test.com"},
+								{Name: "NEW_RELIC_HOST", Value: "collector.test.com"},
 								{Name: "NEW_RELIC_APP_NAME", Value: "pod-thing"},
 								{Name: "NEW_RELIC_LABELS", Value: "operator:auto-injection"},
 								{Name: "NEW_RELIC_K8S_OPERATOR_ENABLED", Value: "true"},
@@ -392,7 +392,7 @@ func TestPythonInjector_Inject(t *testing.T) {
 		t.Run(test.name, func(t *testing.T) {
 			ctx := context.Background()
 			i := &PythonInjector{baseInjector{lang: "python"}}
-			i.WithAPMCollector("https://collector.test.com")
+			i.WithAPMCollector("collector.test.com")
 			// inject multiple times to assert that it's idempotent. validate it's correct each time
 			var err error
 			var actualPod corev1.Pod
