@@ -49,6 +49,7 @@ import (
 	newreliccomv1beta1 "github.com/newrelic/k8s-agents-operator/api/v1beta1"
 	newreliccomv1beta2 "github.com/newrelic/k8s-agents-operator/api/v1beta2"
 	newreliccomv1beta3 "github.com/newrelic/k8s-agents-operator/api/v1beta3"
+	"github.com/newrelic/k8s-agents-operator/internal/apm"
 	"github.com/newrelic/k8s-agents-operator/internal/autodetect"
 	"github.com/newrelic/k8s-agents-operator/internal/config"
 	"github.com/newrelic/k8s-agents-operator/internal/controller"
@@ -188,7 +189,7 @@ func parseArgs() (mainFlags, zap.Options) {
 	flag.BoolVar(&flags.enableLeaderElection, "leader-elect", false, "Enable leader election for controller manager.  Enabling this will ensure there is only one active controller manager.")
 	flag.BoolVar(&flags.secureMetrics, "metrics-secure", true, "If set, the metrics endpoint is served securely via HTTPS. Use --metrics-secure=false to use HTTP instead.")
 	flag.BoolVar(&flags.enableHTTP2, "enable-http2", true, "If set, HTTP/2 will be enabled for the metrics and webhook servers")
-	flag.StringVar(&flags.apmCollector, "apm-collector", "https://collector.newrelic.com", "The New Relic collector for APM to send data to. Defaults to 'https://collector.newrelic.com'.")
+	flag.StringVar(&flags.apmCollector, "apm-collector", "https://collector.newrelic.com", "The New Relic collector for APM to send data to, as a URL or hostname. Agents receive only the hostname. Defaults to 'https://collector.newrelic.com'.")
 
 	zapOpts := zap.Options{}
 	zapOpts.BindFlags(flag.CommandLine)
@@ -220,7 +221,12 @@ func main() {
 		"go-os", runtime.GOOS,
 	)
 
-	setupLog.Info(fmt.Sprintf("Using New Relic collector: %s", flags.apmCollector))
+	apmCollectorHost := apm.CollectorHost(flags.apmCollector)
+	if apmCollectorHost == "" {
+		setupLog.Info("invalid --apm-collector, expected a URL or hostname", "apm-collector", flags.apmCollector)
+		os.Exit(1)
+	}
+	setupLog.Info("Using New Relic collector", "apm-collector", flags.apmCollector, "host", apmCollectorHost)
 
 	restConfig := ctrl.GetConfigOrDie()
 	// builds the operator's configuration
@@ -303,7 +309,7 @@ func main() {
 		os.Exit(1)
 	}
 	if os.Getenv("ENABLE_WEBHOOKS") != "false" {
-		if err = setupWebhooks(mgr, operatorNamespace, flags.apmCollector); err != nil {
+		if err = setupWebhooks(mgr, operatorNamespace, apmCollectorHost); err != nil {
 			setupLog.Error(err, "failed to setup webhooks")
 			os.Exit(1)
 		}
