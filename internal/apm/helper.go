@@ -313,12 +313,13 @@ func CollectorHost(endpoint string) (string, error) {
 	if endpoint == "" {
 		return "", fmt.Errorf("collector endpoint is empty")
 	}
-	if !strings.Contains(endpoint, "://") {
-		endpoint = "https://" + endpoint
+	raw := endpoint
+	if !strings.Contains(raw, "://") {
+		raw = "https://" + raw
 	}
-	u, err := url.Parse(endpoint)
+	u, err := url.Parse(raw)
 	if err != nil {
-		return "", fmt.Errorf("collector endpoint %q is not a valid URL or hostname: %w", endpoint, err)
+		return "", fmt.Errorf("collector endpoint %q is not a valid URL or hostname", endpoint)
 	}
 	if !strings.EqualFold(u.Scheme, "https") {
 		return "", fmt.Errorf("collector endpoint %q must use https, the APM agents only connect over HTTPS", endpoint)
@@ -326,8 +327,8 @@ func CollectorHost(endpoint string) (string, error) {
 	if port := u.Port(); port != "" && port != "443" {
 		return "", fmt.Errorf("collector endpoint %q uses port %s, the APM agents only connect on port 443", endpoint, port)
 	}
-	if u.Path != "" && u.Path != "/" {
-		return "", fmt.Errorf("collector endpoint %q has a path, the APM agents only take a hostname", endpoint)
+	if (u.Path != "" && u.Path != "/") || u.RawQuery != "" || u.Fragment != "" || u.User != nil {
+		return "", fmt.Errorf("collector endpoint %q has a path, query, fragment or credentials, the APM agents only take a hostname", endpoint)
 	}
 	if u.Hostname() == "" {
 		return "", fmt.Errorf("collector endpoint %q has no hostname", endpoint)
