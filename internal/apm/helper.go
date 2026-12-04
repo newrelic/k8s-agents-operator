@@ -304,20 +304,34 @@ func generateContainerName(namePrefix string) string {
 
 var GenerateContainerName = generateContainerName
 
-// CollectorHost returns the bare hostname of a collector endpoint given either as a URL
+// CollectorHost returns the bare hostname of a collector endpoint given either as an https URL
 // ("https://collector.newrelic.com") or as a host ("collector.newrelic.com"). The APM agents
-// read NEW_RELIC_HOST as a hostname, so a scheme, port or path must not reach them.
-func CollectorHost(endpoint string) string {
+// read NEW_RELIC_HOST as a hostname and always connect over HTTPS on port 443, so an endpoint
+// they cannot honor (another scheme, another port, a path, a query, credentials) is an error rather than dropped.
+func CollectorHost(endpoint string) (string, error) {
 	endpoint = strings.TrimSpace(endpoint)
 	if endpoint == "" {
-		return ""
+		return "", fmt.Errorf("collector endpoint is empty")
 	}
-	if !strings.Contains(endpoint, "://") {
-		endpoint = "https://" + endpoint
+	raw := endpoint
+	if !strings.Contains(raw, "://") {
+		raw = "https://" + raw
 	}
-	u, err := url.Parse(endpoint)
+	u, err := url.Parse(raw)
 	if err != nil {
-		return ""
+		return "", fmt.Errorf("collector endpoint %q is not a valid URL or hostname", endpoint)
 	}
-	return u.Hostname()
+	if !strings.EqualFold(u.Scheme, "https") {
+		return "", fmt.Errorf("collector endpoint %q must use https, the APM agents only connect over HTTPS", endpoint)
+	}
+	if port := u.Port(); port != "" && port != "443" {
+		return "", fmt.Errorf("collector endpoint %q uses port %s, the APM agents only connect on port 443", endpoint, port)
+	}
+	if (u.Path != "" && u.Path != "/") || u.RawQuery != "" || u.Fragment != "" || u.User != nil {
+		return "", fmt.Errorf("collector endpoint %q has a path, query, fragment or credentials, the APM agents only take a hostname", endpoint)
+	}
+	if u.Hostname() == "" {
+		return "", fmt.Errorf("collector endpoint %q has no hostname", endpoint)
+	}
+	return u.Hostname(), nil
 }

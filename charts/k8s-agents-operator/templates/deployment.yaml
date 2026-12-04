@@ -88,7 +88,7 @@ spec:
         {{- end }}
         - --health-probe-bind-address=:{{ .Values.healthProbe.port }}
         - --webhook-service-bind-address=:{{ (index .Values.webhookService.ports 0).targetPort }}
-        - --apm-collector={{ include "newrelic.common.collector_endpoint" . }}
+        - --apm-collector={{ include "k8s-agents-operator.apmCollector" . }}
         command:
         - /bin/operator
         env:
