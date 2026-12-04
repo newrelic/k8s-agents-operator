@@ -293,8 +293,13 @@ func TestCollectorHost(t *testing.T) {
 		{endpoint: "https://", wantErr: "no hostname"},
 		{endpoint: "http://collector.newrelic.com", wantErr: "must use https"},
 		{endpoint: "https://gateway.example.com:8443", wantErr: "port 8443"},
-		{endpoint: "gateway.example.com:8443", wantErr: "port 8443"},
+		{endpoint: "gateway.example.com:8443", wantErr: `"gateway.example.com:8443" uses port 8443`},
 		{endpoint: "https://collector.newrelic.com/path", wantErr: "has a path"},
+		{endpoint: "https://collector.newrelic.com?x=1", wantErr: "has a path"},
+		{endpoint: "https://collector.newrelic.com#f", wantErr: "has a path"},
+		{endpoint: "https://user:pw@collector.newrelic.com", wantErr: "has a path"},
+		{endpoint: "collector.newrelic.com?x=1", wantErr: "has a path"},
+		{endpoint: "collector.newrelic.com.", want: "collector.newrelic.com."},
 		{endpoint: "https://collector newrelic.com", wantErr: "not a valid URL"},
 	}
 	for _, test := range tests {
