@@ -43,6 +43,9 @@ spec:
         {{- . | nindent 8 }}
       {{- end }}
       serviceAccountName: {{ include "newrelic.common.serviceAccount.name" . }}
+      {{- with include "k8s-agents-operator.automountServiceAccountToken" . }}
+      {{ . }}
+      {{- end }}
       {{- with include "newrelic.common.securityContext.pod" . }}
       securityContext:
         {{- . | nindent 8 }}
@@ -135,12 +138,18 @@ spec:
         - mountPath: /tmp/k8s-webhook-server/serving-certs
           name: cert
           readOnly: true
-      {{- if or .Values.admissionWebhooks.create (include "k8s-agents-operator.certificateSecret.name" . ) }}
+        {{- if include "k8s-agents-operator.projectedToken.enabled" . }}
+        {{- include "k8s-agents-operator.projectedToken.volumeMount" . | nindent 8 }}
+        {{- end }}
+      {{- if or .Values.admissionWebhooks.create (include "k8s-agents-operator.certificateSecret.name" . ) (include "k8s-agents-operator.projectedToken.enabled" . ) }}
       volumes:
       - name: cert
         secret:
           defaultMode: 420
           secretName: {{ include "k8s-agents-operator.certificateSecret.name" . }}
+      {{- if include "k8s-agents-operator.projectedToken.enabled" . }}
+      {{- include "k8s-agents-operator.projectedToken.volume" . | nindent 6 }}
+      {{- end }}
       {{- end }}
       {{- with include "newrelic.common.nodeSelector" . }}
       nodeSelector:
