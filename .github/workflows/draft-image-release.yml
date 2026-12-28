@@ -12,7 +12,8 @@ permissions:
 
 jobs:
   update_release_draft:
-    if: ${{ (github.event_name == 'pull_request') || !contains(github.event.head_commit.message, 'Bump Helm chart version and update docs') }}
+    # Pull requests from forks get a read-only token, which cannot update the draft release
+    if: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name != 'pull_request' && !contains(github.event.head_commit.message, 'Bump Helm chart version and update docs')) }}
     name: Autolabeler and release drafter
     permissions:
       contents: write
