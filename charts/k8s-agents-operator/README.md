@@ -329,6 +329,7 @@ If you want to see a list of all available charts and releases, check [index.yam
 | admissionWebhooks.podFailurePolicy | string | `"Ignore"` | Failure policy for Pod mutation webhook. Valid values: Fail, Ignore. Default: Ignore. Fail: Rejects pod creation if the webhook is unavailable, ensuring all pods are properly instrumented       but potentially blocking pod deployments if the operator is down. Ignore: Allows pod creation to proceed even if the webhook is unavailable (default behavior),         providing resilience and preventing the operator from blocking critical workloads. Note: This is intentionally separate from failurePolicy to allow different behavior for pod mutations. |
 | admissionWebhooks.timeoutSeconds | string | `nil` | Timeout in seconds for all webhook calls (applies to all 4 webhooks). If not set, defaults to Kubernetes API server default (typically 10s). Valid range: 1-30 seconds. Increase this value if you experience timeout issues due to network latency or slow webhook responses. Example: Set to 15 for environments with high network latency. |
 | affinity | object | `{}` | Sets all pods' affinities. Can be configured also with `global.affinity` |
+| automountServiceAccountToken | bool | Not set, the Kubernetes default (`true`) applies. | Sets `automountServiceAccountToken` on the ServiceAccount and on the pods created by the chart. When `false` the kubelet does not mount a ServiceAccount token, so the manager cannot reach the Kubernetes API unless `projectedServiceAccountToken` is enabled. |
 | containerSecurityContext | object | `{}` | Sets all security context (at container level). Can be configured also with `global.securityContext.container` |
 | controllerManager.manager.containerSecurityContext | string | `nil` | Sets security context (at container level) for the manager container. Overrides `containerSecurityContext` and `global.containerSecurityContext` (Type: object) |
 | controllerManager.manager.image.pullPolicy | string | `nil` | Sets the image pull policy for the manager container. Can be configured also with `global.images.pullPolicy` |
@@ -360,6 +361,10 @@ If you want to see a list of all available charts and releases, check [index.yam
 | podLabels | object | `{}` | Additional labels for chart pods |
 | podSecurityContext | object | `{"runAsNonRoot":true}` | SecurityContext holds pod-level security attributes and common container settings |
 | priorityClassName | string | `""` | Sets pod's priorityClassName. Can be configured also with `global.priorityClassName` |
+| projectedServiceAccountToken | object | See `values.yaml` | Mounts a projected ServiceAccount token (plus the cluster CA and the namespace) only in the `manager` container, the one that talks to the Kubernetes API, at the path where client-go expects it. Requires `automountServiceAccountToken: false`. |
+| projectedServiceAccountToken.audience | string | `""` | Audience of the token. Empty means the API server audience. |
+| projectedServiceAccountToken.enabled | bool | `false` | Whether to add the projected token volume. |
+| projectedServiceAccountToken.expirationSeconds | int | `3600` | Lifetime of the token in seconds. The kubelet renews it before it expires. Must be at least 600. |
 | proxy | string | `""` | HTTP/HTTPS proxy URL for Kubernetes API calls. Can be configured also with `global.proxy` |
 | serviceAccount | object | See `values.yaml` | Settings controlling ServiceAccount creation |
 | serviceAccount.create | bool | `true` | Specifies whether a ServiceAccount should be created |
